@@ -1,0 +1,80 @@
+# Configuration for Mental Health Risk Assessment System
+
+# Data paths
+data:
+  video_dir: "data/videos"
+  audio_dir: "data/audio"
+  text_file: "data/text/responses.csv"
+  features_dir: "features"
+  models_dir: "models"
+
+# Feature extraction parameters
+features:
+  video:
+    fps: 30  # Frames per second for processing
+    face_mesh_confidence: 0.5
+    min_detection_confidence: 0.5
+    temporal_window: 30  # Number of frames for temporal aggregation
+    
+  audio:
+    sample_rate: 16000
+    n_mfcc: 13
+    hop_length: 512
+    n_fft: 2048
+    fmin: 50
+    fmax: 8000
+    
+  text:
+    model_name: "sentence-transformers/all-MiniLM-L6-v2"
+    max_length: 512
+
+# Model parameters
+models:
+  video:
+    type: "RandomForest"  # Options: RandomForest, XGBoost, MLP
+    n_estimators: 100
+    max_depth: 20
+    random_state: 42
+    
+  audio:
+    type: "XGBoost"  # Options: SVM, XGBoost, LightGBM
+    n_estimators: 100
+    max_depth: 6
+    learning_rate: 0.1
+    random_state: 42
+    
+  text:
+    type: "LogisticRegression"  # Options: LogisticRegression, MLP
+    C: 1.0
+    max_iter: 1000
+    random_state: 42
+    
+  fusion:
+    type: "WeightedAverage"  # Options: WeightedAverage, MLP
+    weights:
+      video: 0.3
+      audio: 0.3
+      text: 0.4
+    # MLP parameters (if type is MLP)
+    hidden_layers: [64, 32]
+    dropout: 0.2
+
+# Training parameters
+training:
+  test_size: 0.2
+  cv_folds: 5
+  random_state: 42
+  calibration: true  # Use Platt scaling for probability calibration
+
+# Inference parameters
+inference:
+  api_host: "0.0.0.0"
+  api_port: 8000
+  max_file_size_mb: 100
+
+# Class labels (4 classes)
+classes:
+  - "class_0"
+  - "class_1"
+  - "class_2"
+  - "class_3"
